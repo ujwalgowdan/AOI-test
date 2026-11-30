@@ -82,7 +82,7 @@ export function CameraView({ camera, readiness, capture, children }: Props) {
         {live && readiness && readiness.status !== "idle" && (
           <output
             className={cn(
-              "absolute bottom-3 left-3 flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg",
+              "absolute bottom-3 left-3 flex max-w-[calc(100%-290px)] items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg",
               readiness.status === "ready" ? "bg-emerald-600" : "bg-rose-600",
             )}
             aria-live="polite"
@@ -100,8 +100,8 @@ export function CameraView({ camera, readiness, capture, children }: Props) {
           </output>
         )}
 
-        {/* Zoom + Capture sit on the feed, bottom centre of the live view. */}
-        <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2">
+        {/* Zoom + Capture sit on the feed, bottom right corner of the live view. */}
+        <div className="absolute bottom-3 right-3 z-10 flex items-center gap-2">
           <button
             type="button"
             aria-label={`Zoom ${zoom}×, click to switch to ${zoom === 3 ? 1 : 3}×`}
