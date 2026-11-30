@@ -103,12 +103,13 @@ describe("1. station rail: setup, live inspection, reports and admin stages", ()
     renderAt("/");
     const side = sidebar();
     const nav = within(side).getByRole("navigation", { name: "Main" });
-    const setupStage = within(nav).getAllByText("Session setup")[0]; // stage name + ContextBar caption share the label
     expect(within(nav).queryByRole("link", { name: /^Live inspection/ })).toBeNull();
-    const quality = within(nav).getByRole("link", { name: /^Quality/ });
-    const reports = within(nav).getByRole("link", { name: /^Reports/ });
-    const admin = within(nav).getByRole("link", { name: /^Admin/ });
-    expect(follows(setupStage, admin)).toBe(true);
+    // Admin, Reports and Quality live in the Output pane on the Dashboard.
+    expect(within(nav).queryByRole("link", { name: /^Reports/ })).toBeNull();
+    const out = await screen.findByRole("region", { name: "Output" });
+    const admin = within(out).getByRole("link", { name: /^Admin/ });
+    const reports = within(out).getByRole("link", { name: /^Reports/ });
+    const quality = within(out).getByRole("link", { name: /^Quality/ });
     expect(follows(admin, reports)).toBe(true);
     expect(follows(reports, quality)).toBe(true);
     const setup = await within(side).findByRole("region", { name: "Session setup" });
@@ -153,13 +154,15 @@ describe("2. header: no Dashboard / Reports / Settings links, sidebar keeps the 
     expect(within(header).getByRole("button", { name: "Verdict sound" })).toBeInTheDocument();
   });
 
-  it("rail links reach the same routes", async () => {
+  it("Output-pane links reach the same routes; the rail keeps them off the Dashboard", async () => {
     renderAt("/");
-    const nav = within(sidebar()).getByRole("navigation", { name: "Main" });
-    expect(within(nav).getByRole("link", { name: /^Reports/ })).toHaveAttribute("href", "/reports");
-    expect(within(nav).getByRole("link", { name: /^Admin/ })).toHaveAttribute("href", "/settings");
-    fireEvent.click(within(nav).getByRole("link", { name: /^Reports/ }));
+    const out = await screen.findByRole("region", { name: "Output" });
+    expect(within(out).getByRole("link", { name: /^Reports/ })).toHaveAttribute("href", "/reports");
+    expect(within(out).getByRole("link", { name: /^Admin/ })).toHaveAttribute("href", "/settings");
+    fireEvent.click(within(out).getByRole("link", { name: /^Reports/ }));
     expect(await screen.findByRole("heading", { name: "Reports", level: 2 })).toBeInTheDocument();
+    const nav = within(sidebar()).getByRole("navigation", { name: "Main" });
+    expect(within(nav).getByRole("link", { name: /^Dashboard/ })).toHaveAttribute("href", "/");
     fireEvent.click(within(nav).getByRole("link", { name: /^Admin/ }));
     expect(
       await screen.findByRole("heading", { name: "Admin sign-in required" }),

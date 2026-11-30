@@ -7,11 +7,10 @@ import { STATION } from "@/lib/console";
 import { cn } from "@/lib/utils";
 import { useSessionStore } from "@/store/session";
 
-type SlotName = "setup" | "start" | "end" | "output";
+type SlotName = "setup" | "start" | "output";
 const SlotsContext = createContext<Record<SlotName, HTMLElement | null>>({
   setup: null,
   start: null,
-  end: null,
   output: null,
 });
 
@@ -31,7 +30,6 @@ export function SidebarSlot({ name, children }: { name: SlotName; children: Reac
 export function SidebarLayout({ children }: { children: React.ReactNode }) {
   const [setup, setSetup] = useState<HTMLElement | null>(null);
   const [start, setStart] = useState<HTMLElement | null>(null);
-  const [end, setEnd] = useState<HTMLElement | null>(null);
   const [output, setOutput] = useState<HTMLElement | null>(null);
   const { pathname } = useLocation();
   const session = useSessionStore((s) => s.session);
@@ -42,7 +40,7 @@ export function SidebarLayout({ children }: { children: React.ReactNode }) {
   const onDashboard = pathname === "/";
 
   return (
-    <SlotsContext.Provider value={{ setup, start, end, output }}>
+    <SlotsContext.Provider value={{ setup, start, output }}>
       <PaneLayout three={onDashboard}>
         <aside
           aria-label="Session and navigation"
@@ -74,37 +72,7 @@ export function SidebarLayout({ children }: { children: React.ReactNode }) {
 
             <div ref={setStart} data-slot="start" data-tour="start" className="empty:hidden" />
 
-            <NavLink to="/settings" className={cn("stage", pathname === "/settings" && "active")}>
-              <span className="stage-nm">
-                <span className="flex-1">Admin</span>
-              </span>
-              <div className="stage-st">Operators · Inspectors · Admin</div>
-            </NavLink>
-
-            <div className="mt-auto flex flex-col gap-2.5">
-              <NavLink
-                to="/reports"
-                data-tour="reports"
-                className={cn("stage", pathname === "/reports" && "active")}
-              >
-                <span className="stage-nm">
-                  <span className="flex-1">Reports</span>
-                </span>
-                <div className="stage-st">Pass rate · ZIP · PDF range</div>
-              </NavLink>
-
-              <NavLink
-                to="/quality/spc"
-                className={cn("stage", pathname.startsWith("/quality") && "active")}
-              >
-                <span className="stage-nm">
-                  <span className="flex-1">Quality</span>
-                </span>
-                <div className="stage-st">SPC chart</div>
-              </NavLink>
-
-              <div ref={setEnd} data-slot="end" className="empty:hidden" />
-            </div>
+            {!onDashboard && <RailLinks className="mt-auto" />}
           </nav>
         </aside>
         <main data-layout-pane="inspection" className="flex min-h-0 flex-col lg:overflow-y-auto">
@@ -115,5 +83,68 @@ export function SidebarLayout({ children }: { children: React.ReactNode }) {
         )}
       </PaneLayout>
     </SlotsContext.Provider>
+  );
+}
+
+/** Admin, Reports, Quality and admin sign-out cards. They live in the Output pane on the Dashboard
+ *  (above End session) and in the station rail on the other pages, so the
+ *  pages stay reachable from everywhere. */
+export function RailLinks({ className }: { className?: string }) {
+  const { pathname } = useLocation();
+  const adminToken = useSessionStore((s) => s.adminToken);
+  const setAdminToken = useSessionStore((s) => s.setAdminToken);
+  return (
+    <div className={cn("flex flex-col gap-2.5", className)}>
+      {pathname !== "/" && (
+        <NavLink to="/" end className="stage">
+          <span className="stage-nm">
+            <span className="flex-1">Dashboard</span>
+          </span>
+          <div className="stage-st">Session setup · camera · output</div>
+        </NavLink>
+      )}
+      <NavLink to="/settings" className={cn("stage", pathname === "/settings" && "active")}>
+        <span className="stage-nm">
+          <span className="flex-1">Admin</span>
+        </span>
+        <div className="stage-st">
+          {adminToken ? "Signed in · operators · inspectors" : "Sign in · operators · inspectors"}
+        </div>
+      </NavLink>
+
+      <NavLink
+        to="/reports"
+        data-tour="reports"
+        className={cn("stage", pathname === "/reports" && "active")}
+      >
+        <span className="stage-nm">
+          <span className="flex-1">Reports</span>
+        </span>
+        <div className="stage-st">Pass rate · ZIP · PDF range</div>
+      </NavLink>
+
+      <NavLink
+        to="/quality/spc"
+        className={cn("stage", pathname.startsWith("/quality") && "active")}
+      >
+        <span className="stage-nm">
+          <span className="flex-1">Quality</span>
+        </span>
+        <div className="stage-st">SPC chart</div>
+      </NavLink>
+
+      {adminToken && (
+        <button
+          type="button"
+          className="stage cursor-pointer"
+          onClick={() => setAdminToken(null)}
+        >
+          <span className="stage-nm">
+            <span className="flex-1">Sign out (admin)</span>
+          </span>
+          <div className="stage-st">Ends the admin sign-in</div>
+        </button>
+      )}
+    </div>
   );
 }

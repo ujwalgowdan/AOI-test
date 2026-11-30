@@ -10,7 +10,7 @@ import { ContextBar } from "@/components/ContextBar";
 import { DailySummary } from "@/components/DailySummary";
 import { LastResultCard } from "@/components/LastResultCard";
 import { PaneGrip, paneHeaderProps } from "@/components/PaneLayout";
-import { SidebarSlot } from "@/components/Sidebar";
+import { RailLinks, SidebarSlot } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
 import { useCamera } from "@/hooks/useCamera";
 import { useHotkey } from "@/hooks/useHotkey";
@@ -174,20 +174,6 @@ export default function Dashboard() {
           camera={camera}
         />
       </SidebarSlot>
-      <SidebarSlot name="end">
-        {active && (
-          <Button
-            onClick={stop}
-            disabled={busy}
-            variant="outline"
-            data-tour="end"
-            className="w-full flex-none border-fail/40 text-fail hover:bg-[var(--red-fill)]"
-          >
-            <Square className="h-3.5 w-3.5 fill-current" /> End session
-          </Button>
-        )}
-      </SidebarSlot>
-
       {/* Middle pane: camera on top (70), BuLLM Assistant below (30). */}
       <section
         className="pane min-h-[480px] flex-1 lg:min-h-0"
@@ -249,6 +235,20 @@ export default function Dashboard() {
             <LastResultCard />
             <DailySummary />
             <CaptureHistory />
+            <div className="mt-auto flex flex-none flex-col gap-2.5 pt-1">
+              <RailLinks />
+              {active && (
+                <Button
+                  onClick={stop}
+                  disabled={busy}
+                  variant="outline"
+                  data-tour="end"
+                  className="w-full flex-none border-fail/40 text-fail hover:bg-[var(--red-fill)]"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" /> End session
+                </Button>
+              )}
+            </div>
           </div>
         </section>
       </SidebarSlot>

@@ -19,7 +19,6 @@ import Settings from "./routes/Settings";
 import SpcChart from "./routes/SpcChart";
 
 export default function App() {
-  const { adminToken, setAdminToken } = useSessionStore();
   useVerdictSound();
   // Hosted deployment is gated behind the fixed operator login.
   const [authed, setAuthed] = useState(isAuthed);
@@ -94,15 +93,6 @@ export default function App() {
       >
         <span>AOI Tester - MKII</span>
         <span className="flex items-center gap-3">
-          {adminToken && (
-            <button
-              type="button"
-              className="hover:text-[var(--ink)] hover:underline"
-              onClick={() => setAdminToken(null)}
-            >
-              Sign out (admin)
-            </button>
-          )}
           <span>Innotech Integration</span>
         </span>
       </footer>
