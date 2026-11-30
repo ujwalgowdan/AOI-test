@@ -51,7 +51,7 @@ function ChipSelect({
       <span className={cn("shrink-0", empty ? "text-[var(--faint)]" : "text-innotech")}>
         {icon}
       </span>
-      <span className="min-w-0 break-words leading-snug">{empty ? placeholder : children}</span>
+      <span className="min-w-0 truncate leading-snug">{empty ? placeholder : children}</span>
       {!disabled && <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--faint)]" />}
       <select
         aria-label={label}
@@ -217,7 +217,7 @@ export function ContextBar({
 function Field({ caption, children }: { caption: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <span className="px-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--faint)]">
+      <span className="truncate px-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--faint)]">
         {caption}
       </span>
       {children}

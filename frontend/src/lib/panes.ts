@@ -34,7 +34,7 @@ export interface PaneWidths {
   station: number;
   output: number;
 }
-export const DEFAULT_PANE_WIDTHS: PaneWidths = { station: 20, output: 26 };
+export const DEFAULT_PANE_WIDTHS: PaneWidths = { station: 24, output: 25 };
 /** No pane ever goes below this share, so a drag can never lose a pane. */
 export const MIN_PANE_PCT = 14;
 export const PANE_WIDTHS_KEY = "aoi-pane-widths-v1";

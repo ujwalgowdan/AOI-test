@@ -209,6 +209,10 @@ a.stage:hover {
 }
 .pane-h .rt {
   margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--faint);
   font-weight: 600;
   letter-spacing: 0;
