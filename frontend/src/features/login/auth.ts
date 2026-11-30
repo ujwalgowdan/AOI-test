@@ -4,7 +4,7 @@
 const AUTH_KEY = "aoi-auth";
 const EMAIL_KEY = "aoi-auth-email";
 const FIXED_EMAIL = "digibull@gmail.com";
-const FIXED_PASSWORD = "digibull@123";
+const FIXED_PASSWORD = "digibull123";
 
 export function isAuthed(): boolean {
   try {
