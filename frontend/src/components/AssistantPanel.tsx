@@ -10,7 +10,7 @@ import { useSessionStore } from "@/store/session";
 type NewTurn = ChatTurn extends infer T ? (T extends ChatTurn ? Omit<T, "id"> : never) : never;
 
 /** BuLLM Assistant, inline under the camera (same backend conversation as the
- *  chat sheet): smart tags above the ask bar, which is pinned to the bottom.
+ *  chat sheet): title on top, a bordered chat area (smart tags show there until the first question), and the ask bar pinned to the bottom.
  *  The enlarge icon grows the chat to fill the mid pane while the camera
  *  shrinks to a slim bar (Dashboard swaps the feed out when `big` is set). */
 export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig: () => void }) {
@@ -153,13 +153,15 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
 
       {
         <>
-          {(turns.length > 0 || busy) && (
+          {
             <div
               role="log"
               aria-label="Conversation"
               aria-live="polite"
-              className="mt-2 flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto py-1"
+              className="my-2 flex min-h-[72px] flex-1 flex-col space-y-3 overflow-y-auto rounded-lg border p-2.5"
+              style={{ borderColor: "var(--line)", background: "var(--card)" }}
             >
+              {turns.length === 0 && !busy && <SmartTags onPick={ask} disabled={busy} />}
               {turns.map((t) =>
                 t.role === "user" ? (
                   <p
@@ -188,9 +190,7 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
               )}
               <div ref={endRef} />
             </div>
-          )}
-
-          <SmartTags onPick={ask} disabled={busy} />
+          }
 
           <form
             onSubmit={submit}
@@ -269,7 +269,7 @@ const SMART_TAGS: { label: string; prompt: string }[] = [
 
 function SmartTags({ onPick, disabled }: { onPick: (q: string) => void; disabled: boolean }) {
   return (
-    <div className="mb-2 mt-2 flex shrink-0 flex-wrap items-center gap-2" aria-label="Smart tags">
+    <div className="flex shrink-0 flex-wrap items-center gap-2" aria-label="Smart tags">
       {SMART_TAGS.map((t) => (
         <button
           key={t.label}
