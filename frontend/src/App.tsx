@@ -232,6 +232,7 @@ function HeaderAvatar() {
                   onClick={() => {
                     setAdminToken(null);
                     setOpen(false);
+                    navigate("/");
                   }}
                 >
                   Admin logout

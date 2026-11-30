@@ -72,7 +72,13 @@ export function SidebarLayout({ children }: { children: React.ReactNode }) {
 
             <div ref={setStart} data-slot="start" data-tour="start" className="empty:hidden" />
 
-            {!onDashboard && <RailLinks className="mt-auto" />}
+            {!onDashboard && (
+              <NavLink to="/" end className="stage mt-auto">
+                <span className="stage-nm">
+                  <span className="flex-1">← Back to dashboard</span>
+                </span>
+              </NavLink>
+            )}
           </nav>
         </aside>
         <main data-layout-pane="inspection" className="flex min-h-0 flex-col lg:overflow-y-auto">
