@@ -1,5 +1,4 @@
 import {
-  Check,
   ChevronRight,
   Globe,
   Building2,
@@ -11,7 +10,6 @@ import {
   Plus,
   Send,
   SquareTerminal,
-  X,
 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -34,7 +32,6 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
   const [listening, setListening] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [tool, setTool] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const recogRef = useRef<{ stop: () => void } | null>(null);
@@ -250,7 +247,7 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
                   <div
                     role="menu"
                     aria-label="Attach and tools"
-                    className="absolute bottom-9 left-0 z-50 w-52 rounded-xl border p-1.5 shadow-xl"
+                    className="absolute bottom-9 left-0 z-50 w-64 rounded-xl border p-1.5 shadow-xl"
                     style={{ background: "var(--card)", borderColor: "var(--line)" }}
                   >
                     <button
@@ -274,8 +271,14 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
                       onClick={() => setToolsOpen((o) => !o)}
                     >
                       <SquareTerminal className="h-4 w-4" /> Tools
+                      <span
+                        className="ml-auto whitespace-nowrap rounded-full border px-1.5 py-px text-[9px] font-bold uppercase tracking-wide"
+                        style={{ borderColor: "var(--orange)", color: "var(--orange)" }}
+                      >
+                        Coming soon
+                      </span>
                       <ChevronRight
-                        className={`ml-auto h-4 w-4 transition ${toolsOpen ? "rotate-90" : ""}`}
+                        className={`h-4 w-4 transition ${toolsOpen ? "rotate-90" : ""}`}
                       />
                     </button>
                     {toolsOpen &&
@@ -283,45 +286,26 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
                         <button
                           key={label}
                           type="button"
-                          role="menuitemradio"
-                          aria-checked={tool === label}
-                          className="flex w-full items-center gap-2 rounded-md py-2 pl-7 pr-2.5 text-left text-[13px] hover:bg-[var(--soft)]"
+                          role="menuitem"
+                          disabled
+                          aria-disabled="true"
+                          className="flex w-full cursor-not-allowed items-center gap-2 whitespace-nowrap rounded-md py-2 pl-7 pr-2.5 text-left text-[13px] opacity-60"
                           style={{ color: "var(--ink)" }}
-                          onClick={() => {
-                            setTool((t) => (t === label ? null : label));
-                            setMenuOpen(false);
-                            setToolsOpen(false);
-                            inputRef.current?.focus();
-                          }}
                         >
-                          <Icon className="h-4 w-4" /> {label}
-                          {tool === label && <Check className="ml-auto h-4 w-4" />}
+                          <Icon className="h-4 w-4 shrink-0" /> {label}
+                          <span
+                            className="ml-auto whitespace-nowrap rounded-full border px-1.5 py-px text-[9px] font-bold uppercase tracking-wide"
+                            style={{ borderColor: "var(--orange)", color: "var(--orange)" }}
+                          >
+                            Coming soon
+                          </span>
+                        
                         </button>
                       ))}
                   </div>
                 </>
               )}
             </div>
-            {tool && (
-              <span
-                className="flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold"
-                style={{
-                  borderColor: "var(--blue)",
-                  background: "var(--blue-soft)",
-                  color: "var(--blue)",
-                }}
-              >
-                {tool}
-                <button
-                  type="button"
-                  aria-label={`Clear ${tool}`}
-                  onClick={() => setTool(null)}
-                  className="grid place-items-center"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </span>
-            )}
             <input
               ref={inputRef}
               value={draft}
