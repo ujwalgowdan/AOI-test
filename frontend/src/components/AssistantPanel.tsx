@@ -1,4 +1,18 @@
-import { Loader2, Maximize2, Mic, Minimize2, Plus, Send } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  Globe,
+  Building2,
+  Loader2,
+  Maximize2,
+  Mic,
+  Minimize2,
+  Paperclip,
+  Plus,
+  Send,
+  SquareTerminal,
+  X,
+} from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -18,6 +32,9 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [tool, setTool] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const recogRef = useRef<{ stop: () => void } | null>(null);
@@ -206,17 +223,105 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
               aria-label="Document files"
               onChange={(e) => void onFiles(e)}
             />
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => fileRef.current?.click()}
-              disabled={busy}
-              aria-label="Add documents"
-              title="Add documents"
-              className="h-7 w-7 shrink-0 rounded-full p-0 txf"
-            >
-              <Plus className="h-4 w-4" />
-            </Button>
+            <div className="relative">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setMenuOpen((o) => !o)}
+                disabled={busy}
+                aria-label="Add documents or tools"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                title="Attach or choose a tool"
+                className="h-7 w-7 shrink-0 rounded-full p-0 txf"
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+              {menuOpen && (
+                <>
+                  <div
+                    role="presentation"
+                    className="fixed inset-0 z-40"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setToolsOpen(false);
+                    }}
+                  />
+                  <div
+                    role="menu"
+                    aria-label="Attach and tools"
+                    className="absolute bottom-9 left-0 z-50 w-52 rounded-xl border p-1.5 shadow-xl"
+                    style={{ background: "var(--card)", borderColor: "var(--line)" }}
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[13px] font-semibold hover:bg-[var(--soft)]"
+                      style={{ color: "var(--ink)" }}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        fileRef.current?.click();
+                      }}
+                    >
+                      <Paperclip className="h-4 w-4" /> Add files
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      aria-expanded={toolsOpen}
+                      className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[13px] font-semibold hover:bg-[var(--soft)]"
+                      style={{ color: "var(--ink)" }}
+                      onClick={() => setToolsOpen((o) => !o)}
+                    >
+                      <SquareTerminal className="h-4 w-4" /> Tools
+                      <ChevronRight
+                        className={`ml-auto h-4 w-4 transition ${toolsOpen ? "rotate-90" : ""}`}
+                      />
+                    </button>
+                    {toolsOpen &&
+                      TOOLS.map(({ label, Icon }) => (
+                        <button
+                          key={label}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={tool === label}
+                          className="flex w-full items-center gap-2 rounded-md py-2 pl-7 pr-2.5 text-left text-[13px] hover:bg-[var(--soft)]"
+                          style={{ color: "var(--ink)" }}
+                          onClick={() => {
+                            setTool((t) => (t === label ? null : label));
+                            setMenuOpen(false);
+                            setToolsOpen(false);
+                            inputRef.current?.focus();
+                          }}
+                        >
+                          <Icon className="h-4 w-4" /> {label}
+                          {tool === label && <Check className="ml-auto h-4 w-4" />}
+                        </button>
+                      ))}
+                  </div>
+                </>
+              )}
+            </div>
+            {tool && (
+              <span
+                className="flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold"
+                style={{
+                  borderColor: "var(--blue)",
+                  background: "var(--blue-soft)",
+                  color: "var(--blue)",
+                }}
+              >
+                {tool}
+                <button
+                  type="button"
+                  aria-label={`Clear ${tool}`}
+                  onClick={() => setTool(null)}
+                  className="grid place-items-center"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            )}
             <input
               ref={inputRef}
               value={draft}
@@ -256,6 +361,11 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
     </section>
   );
 }
+
+const TOOLS = [
+  { label: "Web Search", Icon: Globe },
+  { label: "In-House", Icon: Building2 },
+] as const;
 
 /** Smart tags (RFQ_automation style): the five operator questions as short
  *  blue-tinted chips above the ask bar; hover pops solid BuLLM blue. */
