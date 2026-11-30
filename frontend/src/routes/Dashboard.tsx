@@ -235,7 +235,7 @@ export default function Dashboard() {
             <LastResultCard />
             <DailySummary />
             <CaptureHistory />
-            <RailLinks admin={false} className="mt-auto" />
+            <RailLinks admin={false} />
           </div>
           {active && (
           <div
