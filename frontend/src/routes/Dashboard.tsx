@@ -9,14 +9,13 @@ import { CaptureHistory } from "@/components/CaptureHistory";
 import { ContextBar } from "@/components/ContextBar";
 import { DailySummary } from "@/components/DailySummary";
 import { LastResultCard } from "@/components/LastResultCard";
+import { PaneGrip, paneHeaderProps } from "@/components/PaneLayout";
 import { SidebarSlot } from "@/components/Sidebar";
-import { WireReference } from "@/components/WireReference";
 import { Button } from "@/components/ui/button";
 import { useCamera } from "@/hooks/useCamera";
 import { useHotkey } from "@/hooks/useHotkey";
 import { useReadinessProbe } from "@/hooks/useReadinessProbe";
 import { useSessionSocket } from "@/hooks/useSessionSocket";
-import { STATION } from "@/lib/console";
 import { useCapturesStore } from "@/store/captures";
 import { useSessionStore } from "@/store/session";
 
@@ -34,7 +33,6 @@ export default function Dashboard() {
     setSelectedUnit,
   } = useSessionStore();
   const addCapture = useCapturesStore((s) => s.add);
-  const lastExpected = useCapturesStore((s) => s.records[0]?.expected);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -139,34 +137,14 @@ export default function Dashboard() {
   useHotkey("=", camera.zoomIn); // '+' on most keyboards is Shift+'=' — accept the unshifted key too.
   useHotkey("-", camera.zoomOut);
 
-  const today = new Date().toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-  const todayLong = new Date().toLocaleDateString(undefined, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-
-  const setupDone = active || (!!selectedEmployeeId && !!selectedInspectorId);
-  const operatorName =
-    session?.employee_name ?? employees.data?.find((e) => e.id === selectedEmployeeId)?.name;
-  const inspectorName =
-    session?.inspector_name ?? inspectors.data?.find((i) => i.id === selectedInspectorId)?.name;
-  const cameraLabel =
-    camera.devices
-      .map((d, i) => ({ id: d.deviceId, label: d.label || `Camera ${i + 1}` }))
-      .find((c) => c.id === camera.deviceId)?.label ?? "Default camera";
-
   const hint = error ? (
     <span className="font-medium text-fail" role="alert">
       {error}
     </span>
   ) : active && readiness.status === "not_detected" ? (
-    <span className="font-medium text-fail">Align both wires (green, yellow) to enable capture.</span>
+    <span className="font-medium text-fail">
+      Align both wires (green, yellow) to enable capture.
+    </span>
   ) : active ? (
     "Verdict and wire order are checked on capture"
   ) : (
@@ -174,14 +152,10 @@ export default function Dashboard() {
   );
 
   return (
-    <div className="flex min-h-full flex-col lg:h-full">
+    <>
       <SidebarSlot name="start">
         {!active && (
-          <Button
-            onClick={start}
-            disabled={busy}
-            className="h-[38px] w-full text-sm font-bold"
-          >
+          <Button onClick={start} disabled={busy} className="h-[38px] w-full text-sm font-bold">
             <Play className="h-4 w-4 fill-current" /> Start session
           </Button>
         )}
@@ -200,90 +174,74 @@ export default function Dashboard() {
           camera={camera}
         />
       </SidebarSlot>
-      <SidebarSlot name="wire">
-        {/* After setup is done the collapsed setup card's info lives here, on
-            the Live inspection card, above the wire reference. */}
-        {setupDone && (
-          <div className="subs mb-2">
-            {operatorName && (
-              <span className="sub-row">
-                <span className="sd" />
-                Operator: {operatorName}
-                <span className="tk">✓</span>
-              </span>
-            )}
-            {inspectorName && (
-              <span className="sub-row">
-                <span className="sd" />
-                Inspector: {inspectorName}
-                <span className="tk">✓</span>
-              </span>
-            )}
-            <span className="sub-row">
-              <span className="sd" />
-              {STATION.shift} · {STATION.line} · {todayLong}
-            </span>
-            <span className="sub-row">
-              <span className="sd" />
-              Camera: {cameraLabel}
-            </span>
-            <span className="sub-row">
-              <span className="sd" />
-              Unit {selectedUnit}
-            </span>
-          </div>
+      <SidebarSlot name="end">
+        {active && (
+          <Button
+            onClick={stop}
+            disabled={busy}
+            variant="outline"
+            data-tour="end"
+            className="w-full flex-none border-fail/40 text-fail hover:bg-[var(--red-fill)]"
+          >
+            <Square className="h-3.5 w-3.5 fill-current" /> End session
+          </Button>
         )}
-        <WireReference expected={readiness.status === "idle" ? lastExpected : readiness.expected} />
       </SidebarSlot>
 
-      <div className="grid flex-1 gap-3 p-3 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_360px]">
-        {/* Middle pane: camera on top (70), BuLLM Assistant below (30). */}
-        <section className="pane" aria-label="Inspection">
-          <div className="pane-h">
-            <span className="picon">◆</span>Inspection camera
-            <span className="rt">
-              {STATION.line} · {STATION.shift} · {today}
-            </span>
-          </div>
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
-            {chatBig ? (
-              <button
-                type="button"
-                onClick={() => setChatBig(false)}
-                className="mb-2 flex flex-none items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold tx2"
-                style={{ borderColor: "var(--line)", background: "var(--soft2)" }}
-              >
-                ▸ Camera feed (minimized) · Zoom {camera.zoom}× · Space to capture
-              </button>
-            ) : (
+      {/* Middle pane: camera on top (70), BuLLM Assistant below (30). */}
+      <section
+        className="pane min-h-[480px] flex-1 lg:min-h-0"
+        aria-label="Inspection"
+        data-tour="camera"
+      >
+        <div className="pane-h" {...paneHeaderProps}>
+          <PaneGrip pane="inspection" />
+          <span className="picon">◆</span>Inspection camera
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
+          {chatBig ? (
+            <button
+              type="button"
+              onClick={() => setChatBig(false)}
+              className="mb-2 flex flex-none items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold tx2"
+              style={{ borderColor: "var(--line)", background: "var(--soft2)" }}
+            >
+              ▸ Camera feed (minimized) · Zoom {camera.zoom}× · Space to capture
+            </button>
+          ) : (
             <div className="flex min-h-0 flex-[7_1_0] flex-col">
-            <CameraView camera={camera} readiness={readiness}>
-              <Button
-                onClick={capture}
-                disabled={!active || busy || readiness.status !== "ready"}
-                className="h-9 min-w-36 bg-innotech px-5 font-extrabold tracking-wide text-white hover:bg-innotech-dark"
-                aria-keyshortcuts="Space"
+              <CameraView
+                camera={camera}
+                readiness={readiness}
+                capture={
+                  <Button
+                    onClick={capture}
+                    disabled={!active || busy || readiness.status !== "ready"}
+                    className="h-9 min-w-32 bg-innotech px-5 font-extrabold tracking-wide text-white hover:bg-innotech-dark"
+                    aria-keyshortcuts="Space"
+                  >
+                    <Camera className="h-4 w-4" />
+                    {busy && active ? "ANALYZING…" : "CAPTURE"}
+                    {active && (
+                      <kbd className="ml-1 rounded bg-white/25 px-1.5 py-0.5 text-[10px] font-semibold">
+                        SPACE
+                      </kbd>
+                    )}
+                  </Button>
+                }
               >
-                <Camera className="h-4 w-4" />
-                {busy && active ? "ANALYZING…" : "CAPTURE"}
-                {active && (
-                  <kbd className="ml-1 rounded bg-white/25 px-1.5 py-0.5 text-[10px] font-semibold">
-                    SPACE
-                  </kbd>
-                )}
-              </Button>
-              <p className="min-w-0 flex-1 text-xs txf">{hint}</p>
-
-            </CameraView>
+                <p className="min-w-0 flex-1 text-xs txf">{hint}</p>
+              </CameraView>
             </div>
-            )}
-            <AssistantPanel big={chatBig} onToggleBig={() => setChatBig((b) => !b)} />
-          </div>
-        </section>
+          )}
+          <AssistantPanel big={chatBig} onToggleBig={() => setChatBig((b) => !b)} />
+        </div>
+      </section>
 
-        {/* Right pane: verdicts and today's output. */}
-        <section className="pane" aria-label="Output">
-          <div className="pane-h">
+      <SidebarSlot name="output">
+        <section className="pane flex-1" aria-label="Output" data-tour="output">
+          <div className="pane-h" {...paneHeaderProps}>
+            <PaneGrip pane="output" />
             <span className="picon">⚡</span>Output
             <span className="rt">Live inspection - Verdict</span>
           </div>
@@ -291,19 +249,9 @@ export default function Dashboard() {
             <LastResultCard />
             <DailySummary />
             <CaptureHistory />
-            {active && (
-              <Button
-                onClick={stop}
-                disabled={busy}
-                variant="outline"
-                className="w-full flex-none border-fail/40 text-fail hover:bg-[var(--red-fill)]"
-              >
-                <Square className="h-3.5 w-3.5 fill-current" /> End session
-              </Button>
-            )}
           </div>
         </section>
-      </div>
-    </div>
+      </SidebarSlot>
+    </>
   );
 }

@@ -66,6 +66,7 @@ const follows = (a: Element, b: Element) =>
   Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 beforeEach(() => {
+  sessionStorage.setItem("aoi-auth", "1");
   useSessionStore.setState({
     session: null,
     selectedEmployeeId: "",
@@ -103,15 +104,17 @@ describe("1. station rail: setup, live inspection, reports and admin stages", ()
     const side = sidebar();
     const nav = within(side).getByRole("navigation", { name: "Main" });
     const setupStage = within(nav).getAllByText("Session setup")[0]; // stage name + ContextBar caption share the label
-    const live = within(nav).getByRole("link", { name: /^Live inspection/ });
+    expect(within(nav).queryByRole("link", { name: /^Live inspection/ })).toBeNull();
+    const quality = within(nav).getByRole("link", { name: /^Quality/ });
     const reports = within(nav).getByRole("link", { name: /^Reports/ });
     const admin = within(nav).getByRole("link", { name: /^Admin/ });
-    expect(follows(setupStage, live)).toBe(true);
-    expect(follows(live, reports)).toBe(true);
-    expect(follows(reports, admin)).toBe(true);
+    expect(follows(setupStage, admin)).toBe(true);
+    expect(follows(admin, reports)).toBe(true);
+    expect(follows(reports, quality)).toBe(true);
     const setup = await within(side).findByRole("region", { name: "Session setup" });
     expect(within(setup).getByLabelText("Operator")).toBeInTheDocument();
-    expect(within(setup).getByLabelText("First-piece inspector")).toBeInTheDocument();
+    expect(within(setup).getByRole("button", { name: "Unit 1" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(setup).getByRole("button", { name: "Unit 2" })).toHaveAttribute("aria-pressed", "false");
     expect(within(side).getByText(/Station - AOI Tester$/)).toBeInTheDocument();
   });
 
@@ -125,27 +128,10 @@ describe("1. station rail: setup, live inspection, reports and admin stages", ()
     expect(op).toBeDisabled();
   });
 
-  it("wire reference shows the backend-reported expected order, never a hard-coded one", async () => {
+  it("no wire reference card in the rail", async () => {
     renderAt("/");
-    const wire = await within(sidebar()).findByRole("region", { name: "Wire reference" });
-    expect(within(wire).getByText(/Shown after the first camera check/)).toBeInTheDocument();
-    act(() =>
-      useCapturesStore.getState().add({
-        sessionId: "s0",
-        seq: 1,
-        at: new Date().toISOString(),
-        result: "OK",
-        imageUrl: null,
-        detected: ["yellow", "green"],
-        expected: ["yellow", "green"],
-        operator: "A",
-        inspector: "B",
-      }),
-    );
-    const items = within(wire)
-      .getAllByRole("listitem")
-      .map((li) => li.textContent);
-    expect(items).toEqual(["yellowleft", "greenright"]);
+    await screen.findByRole("region", { name: "Session setup" });
+    expect(screen.queryByRole("region", { name: "Wire reference" })).toBeNull();
   });
 });
 
@@ -162,7 +148,6 @@ describe("2. header: no Dashboard / Reports / Settings links, sidebar keeps the 
   it("rail links reach the same routes", async () => {
     renderAt("/");
     const nav = within(sidebar()).getByRole("navigation", { name: "Main" });
-    expect(within(nav).getByRole("link", { name: /^Live inspection/ })).toHaveAttribute("href", "/");
     expect(within(nav).getByRole("link", { name: /^Reports/ })).toHaveAttribute("href", "/reports");
     expect(within(nav).getByRole("link", { name: /^Admin/ })).toHaveAttribute("href", "/settings");
     fireEvent.click(within(nav).getByRole("link", { name: /^Reports/ }));
@@ -268,8 +253,8 @@ describe("primary capture actions unchanged", () => {
     const capture = screen.getByRole("button", { name: /CAPTURE/ });
     expect(capture).toBeDisabled();
     await screen.findByRole("option", { name: "Alice (EMP001)" });
-    await screen.findByRole("option", { name: "Mr. Vinay (INS001)" });
     fireEvent.change(screen.getByLabelText("Operator"), { target: { value: "EMP001" } });
+    await screen.findByRole("option", { name: "Mr. Vinay (INS001)" });
     fireEvent.change(screen.getByLabelText("First-piece inspector"), {
       target: { value: "INS001" },
     });

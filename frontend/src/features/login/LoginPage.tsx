@@ -1,6 +1,6 @@
 // Login gate: shown instead of the app until the fixed operator credential
 // (auth.ts) is entered. Follows the app's saved theme (data-theme on <html>).
-import { useState, type FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 import { signIn } from "./auth";
 import "./login.css";
 
@@ -33,14 +33,17 @@ export function LoginPage({ onLogin }: { onLogin: () => void }) {
             <img src="/innotech-logo.png" alt="Innotech Integration" />
             <div>
               <div className="wm">
-                <span className="wm-aoi">AOI</span>
-                <i /><i /><i /><i />
+                <span className="wm-aoi">VI</span>
+                <i />
+                <i />
+                <i />
+                <i />
               </div>
             </div>
-            <div className="wm-cap">AUTOMATED OPTICAL INSPECTION</div>
+            <div className="wm-cap">VISION INSPECTION</div>
           </div>
           <h1 className="login-title">Welcome back</h1>
-          <p className="login-lede">Sign in to the AOI inspection console.</p>
+          <p className="login-lede">Sign in to the Innotech VI console.</p>
           <form className="login-form" noValidate onSubmit={submit}>
             <div className="login-field">
               <label htmlFor="login-email">Email</label>
@@ -77,15 +80,13 @@ export function LoginPage({ onLogin }: { onLogin: () => void }) {
             </div>
             <div className="login-row">
               <label className="login-check">
-                <input
-                  type="checkbox"
-                  checked={keep}
-                  onChange={(e) => setKeep(e.target.checked)}
-                />
+                <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
                 Keep me signed in
               </label>
             </div>
-            <button type="submit" className="login-submit">Sign in</button>
+            <button type="submit" className="login-submit">
+              Sign in
+            </button>
             {error && (
               <p className="login-alert" role="alert">
                 {error}
@@ -106,7 +107,10 @@ export function LoginPage({ onLogin }: { onLogin: () => void }) {
               </div>
               <div className="reticle">
                 <img src="/bull-head.png" alt="" />
-                <i /><i /><i /><i />
+                <i />
+                <i />
+                <i />
+                <i />
               </div>
               <span className="pass-badge">&#10003; PASS</span>
             </div>
@@ -120,7 +124,8 @@ export function LoginPage({ onLogin }: { onLogin: () => void }) {
             <div className="login-quote">
               <p className="login-quote-head">Every unit, inspected and judged in seconds.</p>
               <p className="login-quote-flow">
-                Camera feed &rarr; defect detection &rarr; pass/fail &rarr; exportable session report
+                Camera feed &rarr; defect detection &rarr; pass/fail &rarr; exportable session
+                report
               </p>
             </div>
             <div className="login-dots">
@@ -136,13 +141,33 @@ export function LoginPage({ onLogin }: { onLogin: () => void }) {
 }
 
 const Eye = () => (
-  <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
     <path d="M2 8s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4" />
     <circle cx="8" cy="8" r="2" />
   </svg>
 );
 const EyeOff = () => (
-  <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
     <path d="M2 8s2.2-4 6-4c1 0 1.9.3 2.7.7M14 8s-2.2 4-6 4c-1 0-1.9-.3-2.7-.7" />
     <path d="M6.6 6.6a2 2 0 0 0 2.8 2.8" />
     <path d="M2.5 2.5l11 11" />

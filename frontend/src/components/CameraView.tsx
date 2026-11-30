@@ -7,13 +7,15 @@ import { cn } from "@/lib/utils";
 interface Props {
   camera: UseCameraResult;
   readiness?: ReadinessState;
-  /** Toolbar rendered under the feed (capture / session controls). */
+  /** Capture control, shown on the feed itself next to Zoom. */
+  capture?: React.ReactNode;
+  /** Status line under the feed. */
   children?: React.ReactNode;
 }
 
 const BRACKET = "absolute h-5 w-5 border-teal-400"; // teal-400 = #2dd4bf
 
-export function CameraView({ camera, readiness, children }: Props) {
+export function CameraView({ camera, readiness, capture, children }: Props) {
   const { videoRef, ready, error, zoom, setZoom } = camera;
   const live = ready && !error;
 
@@ -80,7 +82,7 @@ export function CameraView({ camera, readiness, children }: Props) {
         {live && readiness && readiness.status !== "idle" && (
           <output
             className={cn(
-              "absolute bottom-14 left-1/2 flex -translate-x-1/2 md:bottom-4 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg",
+              "absolute bottom-3 left-3 flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg",
               readiness.status === "ready" ? "bg-emerald-600" : "bg-rose-600",
             )}
             aria-live="polite"
@@ -97,6 +99,24 @@ export function CameraView({ camera, readiness, children }: Props) {
             )}
           </output>
         )}
+
+        {/* Zoom + Capture sit on the feed, bottom right, next to the live view. */}
+        <div className="absolute bottom-3 right-3 z-10 flex items-center gap-2">
+          <button
+            type="button"
+            aria-label={`Zoom ${zoom}×, click to switch to ${zoom === 3 ? 1 : 3}×`}
+            onClick={() => setZoom(zoom === 3 ? 1 : 3)}
+            className="h-9 rounded-md border px-3 text-xs font-semibold"
+            style={{
+              background: zoom === 3 ? "var(--orange)" : "var(--blue)",
+              borderColor: zoom === 3 ? "var(--orange)" : "var(--blue)",
+              color: zoom === 3 ? "var(--orange-ink)" : "var(--blue-ink)",
+            }}
+          >
+            Zoom {zoom}×
+          </button>
+          {capture}
+        </div>
 
         {!ready && !error && (
           <div className="absolute inset-0 grid place-items-center text-sm text-slate-300">
@@ -122,22 +142,9 @@ export function CameraView({ camera, readiness, children }: Props) {
 
       {children && (
         <div
-          className="flex flex-wrap items-center gap-3 border-t px-3 py-2.5"
+          className="flex flex-wrap items-center gap-3 border-t px-3 py-2"
           style={{ borderColor: "var(--line)" }}
         >
-          <button
-            type="button"
-            aria-label={`Zoom ${zoom}×, click to switch to ${zoom === 3 ? 1 : 3}×`}
-            onClick={() => setZoom(zoom === 3 ? 1 : 3)}
-            className="h-8 rounded-md border px-3 text-xs font-semibold"
-            style={{
-              background: zoom === 3 ? "var(--orange)" : "var(--blue)",
-              borderColor: zoom === 3 ? "var(--orange)" : "var(--blue)",
-              color: zoom === 3 ? "var(--orange-ink)" : "var(--blue-ink)",
-            }}
-          >
-            Zoom {zoom}×
-          </button>
           {children}
         </div>
       )}
@@ -189,7 +196,9 @@ function WirePills({ detected, expected }: { detected: string[]; expected: strin
               aria-hidden="true"
               className={cn(
                 "h-1.5 w-1.5 rounded-full",
-                found ? cn(WIRE_DOT[color] ?? "bg-white", "shadow-[0_0_6px_currentColor]") : "bg-current opacity-40",
+                found
+                  ? cn(WIRE_DOT[color] ?? "bg-white", "shadow-[0_0_6px_currentColor]")
+                  : "bg-current opacity-40",
               )}
             />
             <span aria-hidden="true">{color}</span>

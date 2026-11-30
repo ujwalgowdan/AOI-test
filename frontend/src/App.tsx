@@ -1,17 +1,18 @@
-import { LogOut, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { CircleHelp, LogOut, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Route, Routes, useNavigate } from "react-router-dom";
 import { Toaster } from "sonner";
 
 import { elapsed, initials } from "@/lib/console";
 import { playVerdict, unlockAudio } from "@/lib/sound";
+import { startTour } from "@/lib/tour";
 import { cn } from "@/lib/utils";
 import { useSessionStore } from "@/store/session";
 import { useSoundStore } from "@/store/sound";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { currentUserEmail, isAuthed, signOut } from "./features/login/auth";
-import { LoginPage } from "./features/login/LoginPage";
 import { SidebarLayout } from "./components/Sidebar";
+import { LoginPage } from "./features/login/LoginPage";
+import { currentUserEmail, isAuthed, signOut } from "./features/login/auth";
 import Dashboard from "./routes/Dashboard";
 import Reports from "./routes/Reports";
 import Settings from "./routes/Settings";
@@ -47,11 +48,21 @@ export default function App() {
             style={{ borderColor: "var(--line)", background: "var(--card)" }}
           />
           <div className="min-w-0 leading-tight">
-            <h1 className="truncate text-sm font-bold tx">Innotech AOI</h1>
-            <div className="truncate text-[11px] tx2">Automated Optical Inspection</div>
+            <h1 className="truncate text-sm font-bold tx">Innotech VI</h1>
+            <div className="truncate text-[11px] tx2">VISION INSPECTION</div>
           </div>
         </div>
         <div className="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={startTour}
+            title="Take a tour"
+            aria-label="Take a tour"
+            className="grid h-8 w-8 place-items-center rounded-lg border transition hover:bg-[var(--soft)]"
+            style={{ borderColor: "var(--line)", background: "var(--soft2)", color: "var(--ink2)" }}
+          >
+            <CircleHelp className="h-4 w-4" />
+          </button>
           <SoundToggle />
           <SessionChip />
           <ThemeToggle />
@@ -220,7 +231,9 @@ function LogoutButton({ onLogout }: { onLogout: () => void }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-sm font-bold tx">Log out?</div>
-            <p className="mt-1.5 text-[13px] tx2">You will need to sign in again to use the console.</p>
+            <p className="mt-1.5 text-[13px] tx2">
+              You will need to sign in again to use the console.
+            </p>
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"

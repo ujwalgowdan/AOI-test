@@ -243,3 +243,132 @@ a.stage:hover {
   color: var(--orange);
   font-style: normal;
 }
+
+/* Three-pane arrangement (station rail, inspection, output): swappable and
+   resizable, ported from BAM_UI. Below lg the panes simply stack. */
+.pane-shell {
+  --gap: 12px;
+  --pad: 12px;
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--pad);
+  overflow-y: auto;
+}
+.pane-shell > [data-layout-pane] {
+  min-width: 0;
+  min-height: 0;
+}
+.pane-divider {
+  display: none;
+  position: absolute;
+  top: var(--gap);
+  bottom: var(--gap);
+  z-index: 30;
+  width: 14px;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  touch-action: none;
+}
+.pane-divider::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+.pane-divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  border-radius: 99px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+.pane-divider:hover::before,
+.pane-divider.on::before,
+.pane-divider:focus-visible::before,
+.pane-divider:hover::after,
+.pane-divider.on::after,
+.pane-divider:focus-visible::after {
+  background: var(--blue);
+}
+.pane-divider:focus-visible {
+  outline: none;
+}
+.pane-readout {
+  position: fixed;
+  z-index: 120;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #101828;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pane-grip {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  cursor: pointer;
+}
+.pane-grip:hover,
+.pane-grip:focus-visible {
+  filter: brightness(0.95);
+}
+[data-pane-handle] {
+  cursor: grab;
+}
+.pane-shell[data-pane-drag] {
+  user-select: none;
+  cursor: grabbing;
+}
+.pane-shell[data-pane-drag] [data-layout-pane="station"] {
+  opacity: 1;
+}
+@media (min-width: 1024px) {
+  .pane-shell {
+    display: grid;
+    grid-template-columns: var(--pane-columns);
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .pane-shell > [data-layout-pane="station"] {
+    order: var(--order-station);
+  }
+  .pane-shell > [data-layout-pane="inspection"] {
+    order: var(--order-inspection);
+  }
+  .pane-shell > [data-layout-pane="output"] {
+    order: var(--order-output);
+  }
+  .pane-shell > [data-layout-pane] {
+    overflow-y: auto;
+  }
+  .pane-divider {
+    display: block;
+  }
+}

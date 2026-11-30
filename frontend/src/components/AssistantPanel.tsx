@@ -3,12 +3,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { api } from "@/api/client";
-import {
-  Answer,
-  type ChatTurn,
-  MAX_CHARS,
-  UNAVAILABLE,
-} from "@/components/ChatPanel";
+import { Answer, type ChatTurn, MAX_CHARS, UNAVAILABLE } from "@/components/ChatPanel";
 import { Button } from "@/components/ui/button";
 import { useSessionStore } from "@/store/session";
 
@@ -36,7 +31,8 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
     endRef.current?.scrollIntoView?.({ block: "end" });
   }, [turns.length, busy]);
 
-  const add = (t: NewTurn) => setTurns((prev) => [...prev, { ...t, id: nextId.current++ } as ChatTurn]);
+  const add = (t: NewTurn) =>
+    setTurns((prev) => [...prev, { ...t, id: nextId.current++ } as ChatTurn]);
 
   const ask = async (question: string) => {
     const q = question.trim();
@@ -91,7 +87,7 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
   const SpeechRec =
     typeof window !== "undefined"
       ? (((window as unknown as Record<string, unknown>).SpeechRecognition ??
-        (window as unknown as Record<string, unknown>).webkitSpeechRecognition) as
+          (window as unknown as Record<string, unknown>).webkitSpeechRecognition) as
           | (new () => Recog)
           | undefined)
       : undefined;
@@ -126,6 +122,7 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
   return (
     <section
       aria-label="BuLLM Assistant"
+      data-tour="assistant"
       className="assistant flex min-h-0 flex-col border-t"
       // Normal mode: bottom section capped at ~35% of the camera card; only the
       // message log (min-h-0 + overflow-y-auto) gives up space, so the camera,
@@ -157,40 +154,40 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
       {
         <>
           {(turns.length > 0 || busy) && (
-          <div
-            role="log"
-            aria-label="Conversation"
-            aria-live="polite"
-            className="mt-2 flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto py-1"
-          >
-            {turns.map((t) =>
-              t.role === "user" ? (
-                <p
-                  key={t.id}
-                  className="ml-auto max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-innotech px-3 py-2 text-sm"
-                  style={{ color: "var(--blue-ink)" }}
-                >
-                  {t.text}
+            <div
+              role="log"
+              aria-label="Conversation"
+              aria-live="polite"
+              className="mt-2 flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto py-1"
+            >
+              {turns.map((t) =>
+                t.role === "user" ? (
+                  <p
+                    key={t.id}
+                    className="ml-auto max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-innotech px-3 py-2 text-sm"
+                    style={{ color: "var(--blue-ink)" }}
+                  >
+                    {t.text}
+                  </p>
+                ) : t.role === "error" ? (
+                  <p
+                    key={t.id}
+                    role="alert"
+                    className="max-w-[90%] rounded-2xl rounded-bl-sm border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+                  >
+                    {t.text}
+                  </p>
+                ) : (
+                  <Answer key={t.id} res={t.res} onAsk={ask} onClose={() => {}} disabled={busy} />
+                ),
+              )}
+              {busy && (
+                <p className="flex items-center gap-2 text-sm txf">
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Thinking…
                 </p>
-              ) : t.role === "error" ? (
-                <p
-                  key={t.id}
-                  role="alert"
-                  className="max-w-[90%] rounded-2xl rounded-bl-sm border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-                >
-                  {t.text}
-                </p>
-              ) : (
-                <Answer key={t.id} res={t.res} onAsk={ask} onClose={() => {}} disabled={busy} />
-              ),
-            )}
-            {busy && (
-              <p className="flex items-center gap-2 text-sm txf">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Thinking…
-              </p>
-            )}
-            <div ref={endRef} />
-          </div>
+              )}
+              <div ref={endRef} />
+            </div>
           )}
 
           <SmartTags onPick={ask} disabled={busy} />

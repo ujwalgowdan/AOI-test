@@ -2,6 +2,7 @@ import { ChevronDown, Monitor, ShieldCheck, User, Video } from "lucide-react";
 
 import type { UseCameraResult } from "@/hooks/useCamera";
 import { STATION } from "@/lib/console";
+import { OPERATOR_INSPECTORS, UNIT_OPERATORS, pick } from "@/lib/roster";
 import type { Person } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +48,9 @@ function ChipSelect({
           : "focus-within:ring-2 focus-within:ring-innotech hover:border-[var(--line-strong)]",
       )}
     >
-      <span className={cn("shrink-0", empty ? "text-[var(--faint)]" : "text-innotech")}>{icon}</span>
+      <span className={cn("shrink-0", empty ? "text-[var(--faint)]" : "text-innotech")}>
+        {icon}
+      </span>
       <span className="min-w-0 break-words leading-snug">{empty ? placeholder : children}</span>
       {!disabled && <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--faint)]" />}
       <select
@@ -67,17 +70,6 @@ function ChipSelect({
         ))}
       </select>
     </div>
-  );
-}
-
-function PersonText({ person, kind }: { person: Person; kind: string }) {
-  return (
-    <>
-      <span className="font-semibold">{person.name}</span>{" "}
-      <span className="text-[var(--faint)]">
-        {person.id} · {kind}
-      </span>
-    </>
   );
 }
 
@@ -120,50 +112,87 @@ export function ContextBar({
     year: "numeric",
   });
 
+  const unitEmployees = pick(employees, UNIT_OPERATORS[unit]);
+  const operatorInspectors = pick(inspectors, OPERATOR_INSPECTORS[employeeId]);
+
   return (
     <section aria-label="Session setup" className="flex flex-col gap-2">
       <Field caption="Unit">
-        <ChipSelect
-          label="Unit"
-          icon={<Monitor className="h-3.5 w-3.5" />}
-          value={unit}
-          onChange={onUnit}
-          options={[
-            { id: "1", label: "Unit 1" },
-            { id: "2", label: "Unit 2" },
-          ]}
-          placeholder="Select unit"
-          disabled={locked}
-        >
-          <span className="font-semibold">Unit {unit}</span>
-        </ChipSelect>
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Unit">
+          {["1", "2"].map((u) => {
+            const on = unit === u;
+            return (
+              <button
+                key={u}
+                type="button"
+                aria-pressed={on}
+                disabled={locked}
+                onClick={() => {
+                  if (u === unit) return;
+                  onUnit(u);
+                  const allowed = pick(employees, UNIT_OPERATORS[u]);
+                  if (!allowed.some((e) => e.id === employeeId)) {
+                    onEmployee("");
+                    onInspector("");
+                  }
+                }}
+                className={cn(
+                  "flex h-11 items-center justify-center gap-1.5 rounded-lg border text-sm font-semibold transition",
+                  on
+                    ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--blue-ink)] shadow-sm"
+                    : "border-[var(--line)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--line-strong)]",
+                  locked && !on && "opacity-60",
+                )}
+              >
+                <Monitor className="h-3.5 w-3.5" />
+                Unit {u}
+              </button>
+            );
+          })}
+        </div>
       </Field>
-      <Field caption="Operator">
-        <ChipSelect
-          label="Operator"
-          icon={<User className="h-3.5 w-3.5" />}
-          value={employee ? employeeId : ""}
-          onChange={onEmployee}
-          options={employees.map((e) => ({ id: e.id, label: `${e.name} (${e.id})` }))}
-          placeholder="Select operator"
-          disabled={locked}
-        >
-          {employee && <PersonText person={employee} kind="operator" />}
-        </ChipSelect>
-      </Field>
-      <Field caption="First-piece inspector">
-        <ChipSelect
-          label="First-piece inspector"
-          icon={<ShieldCheck className="h-3.5 w-3.5" />}
-          value={inspector ? inspectorId : ""}
-          onChange={onInspector}
-          options={inspectors.map((i) => ({ id: i.id, label: `${i.name} (${i.id})` }))}
-          placeholder="Select first-piece inspector"
-          disabled={locked}
-        >
-          {inspector && <PersonText person={inspector} kind="first-piece inspector" />}
-        </ChipSelect>
-      </Field>
+      {unit && (
+        <div className="grid grid-cols-2 items-start gap-2">
+          <Field caption="Operator">
+            <ChipSelect
+              label="Operator"
+              icon={<User className="h-3.5 w-3.5" />}
+              value={employee && unitEmployees.some((e) => e.id === employeeId) ? employeeId : ""}
+              onChange={(id) => {
+                onEmployee(id);
+                onInspector("");
+              }}
+              options={unitEmployees.map((e) => ({ id: e.id, label: `${e.name} (${e.id})` }))}
+              placeholder="Select operator"
+              disabled={locked}
+            >
+              {employee && <span className="font-semibold">{employee.name}</span>}
+            </ChipSelect>
+          </Field>
+          {employee && (
+            <Field caption="First-piece inspector">
+              <ChipSelect
+                label="First-piece inspector"
+                icon={<ShieldCheck className="h-3.5 w-3.5" />}
+                value={
+                  inspector && operatorInspectors.some((i) => i.id === inspectorId)
+                    ? inspectorId
+                    : ""
+                }
+                onChange={onInspector}
+                options={operatorInspectors.map((i) => ({
+                  id: i.id,
+                  label: `${i.name} (${i.id})`,
+                }))}
+                placeholder="Select inspector"
+                disabled={locked}
+              >
+                {inspector && <span className="font-semibold">{inspector.name}</span>}
+              </ChipSelect>
+            </Field>
+          )}
+        </div>
+      )}
       <div className="px-1 text-xs text-[var(--ink2)]">
         {STATION.shift} · {STATION.line} · {today}
       </div>
