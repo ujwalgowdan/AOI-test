@@ -17,19 +17,24 @@ import {
 } from "@/components/ui/table";
 import type { Person } from "@/lib/schemas";
 import { useSessionStore } from "@/store/session";
+import { forUnit, useUnitsStore } from "@/store/units";
 
 import { PersonFormDialog } from "./PersonFormDialog";
 
-export function EmployeesCard() {
+export function EmployeesCard({ unit }: { unit: string }) {
+  const assign = useUnitsStore((s) => s.assign);
+  const assignTo = useUnitsStore((s) => s.assignTo);
   const { adminToken, setAdminToken } = useSessionStore();
   const qc = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Person | null>(null);
 
-  const { data: employees = [], isLoading } = useQuery({
+  const { data: allEmployees = [], isLoading } = useQuery({
     queryKey: ["employees"],
     queryFn: api.listEmployees,
   });
+
+  const employees = forUnit(allEmployees, assign, unit, "operators");
 
   const handleAdminError = (err: unknown) => {
     if (err instanceof HttpError && (err.status === 401 || err.status === 403)) {
@@ -43,6 +48,7 @@ export function EmployeesCard() {
   const addMut = useMutation({
     mutationFn: (p: Person) => api.addEmployee(p, adminToken ?? ""),
     onSuccess: (created) => {
+      assignTo(unit, "operators", created.id);
       toast.success(`Added ${created.name} (${created.id})`);
       qc.invalidateQueries({ queryKey: ["employees"] });
       setDialogOpen(false);

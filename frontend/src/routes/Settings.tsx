@@ -1,13 +1,15 @@
+import { useState } from "react";
+
 import { AdminGate } from "@/components/settings/AdminGate";
 import { EmployeesCard } from "@/components/settings/EmployeesCard";
 import { InspectorsCard } from "@/components/settings/InspectorsCard";
-import { UnitsCard } from "@/components/settings/UnitsCard";
 import { Card } from "@/components/ui/card";
 import { STATION } from "@/lib/console";
-import { useSessionStore } from "@/store/session";
-import { useUnitsStore } from "@/store/units";
+import { cn } from "@/lib/utils";
+import { UNITS } from "@/store/units";
 
 export default function Settings() {
+  const [unit, setUnit] = useState<string>(UNITS[0].id);
   return (
     <div className="mx-auto w-full max-w-6xl space-y-3 p-3">
       <div className="pane-h" style={{ border: "none", padding: "4px 4px 0" }}>
@@ -16,11 +18,28 @@ export default function Settings() {
         <span className="rt">People who run and verify inspections</span>
       </div>
       <AdminGate>
+        <div className="flex items-center gap-2" role="group" aria-label="Unit">
+          {UNITS.map((u) => (
+            <button
+              key={u.id}
+              type="button"
+              aria-pressed={unit === u.id}
+              onClick={() => setUnit(u.id)}
+              className={cn(
+                "h-9 min-w-24 rounded-lg border px-4 text-sm font-semibold transition",
+                unit === u.id
+                  ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--blue-ink)] shadow-sm"
+                  : "border-[var(--line)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--line-strong)]",
+              )}
+            >
+              {u.name}
+            </button>
+          ))}
+        </div>
         <div className="grid gap-4 lg:grid-cols-2">
-          <EmployeesCard />
-          <InspectorsCard />
-          <StationCard />
-          <UnitsCard />
+          <EmployeesCard unit={unit} />
+          <InspectorsCard unit={unit} />
+          <StationCard unit={UNITS.find((u) => u.id === unit)?.name ?? ""} />
         </div>
       </AdminGate>
     </div>
@@ -36,9 +55,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function StationCard() {
-  const unitId = useSessionStore((s) => s.selectedUnit);
-  const unit = useUnitsStore((s) => s.units.find((u) => u.id === unitId)?.name) ?? "Not selected";
+function StationCard({ unit }: { unit: string }) {
   const today = new Date().toLocaleDateString(undefined, {
     weekday: "short",
     day: "numeric",

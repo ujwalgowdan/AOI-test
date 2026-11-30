@@ -6,7 +6,7 @@ import type { UseCameraResult } from "@/hooks/useCamera";
 import { STATION } from "@/lib/console";
 import type { Person } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
-import { pick, useUnitsStore } from "@/store/units";
+import { UNITS, forUnit, useUnitsStore } from "@/store/units";
 
 interface ChipOption {
   id: string;
@@ -115,16 +115,15 @@ export function ContextBar({
   });
 
   const [reopen, setReopen] = useState<"op" | "insp" | null>(null);
-  const units = useUnitsStore((s) => s.units);
-  const operatorInspectorIds = useUnitsStore((s) => s.operatorInspectors);
-  const unitEmployees = pick(employees, units.find((u) => u.id === unit)?.operatorIds);
-  const operatorInspectors = pick(inspectors, operatorInspectorIds[employeeId]);
+  const assign = useUnitsStore((s) => s.assign);
+  const unitEmployees = forUnit(employees, assign, unit, "operators");
+  const operatorInspectors = forUnit(inspectors, assign, unit, "inspectors");
 
   return (
     <section aria-label="Session setup" className="flex flex-col gap-2">
       <Field caption="Unit">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="Unit">
-          {units.map((un) => {
+          {UNITS.map((un) => {
             const u = un.id;
             const on = unit === u;
             return (
@@ -136,11 +135,10 @@ export function ContextBar({
                 onClick={() => {
                   if (u === unit) return;
                   onUnit(u);
-                  const allowed = pick(employees, un.operatorIds);
-                  if (!allowed.some((e) => e.id === employeeId)) {
-                    onEmployee("");
-                    onInspector("");
-                  }
+                  const ops = forUnit(employees, assign, u, "operators");
+                  const insp = forUnit(inspectors, assign, u, "inspectors");
+                  if (!ops.some((e) => e.id === employeeId)) onEmployee("");
+                  if (!insp.some((i) => i.id === inspectorId)) onInspector("");
                 }}
                 className={cn(
                   "flex h-11 items-center justify-center gap-1.5 rounded-lg border text-sm font-semibold transition",

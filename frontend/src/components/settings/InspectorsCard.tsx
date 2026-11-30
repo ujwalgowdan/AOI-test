@@ -17,19 +17,24 @@ import {
 } from "@/components/ui/table";
 import type { Person } from "@/lib/schemas";
 import { useSessionStore } from "@/store/session";
+import { forUnit, useUnitsStore } from "@/store/units";
 
 import { PersonFormDialog } from "./PersonFormDialog";
 
-export function InspectorsCard() {
+export function InspectorsCard({ unit }: { unit: string }) {
+  const assign = useUnitsStore((s) => s.assign);
+  const assignTo = useUnitsStore((s) => s.assignTo);
   const { adminToken, setAdminToken } = useSessionStore();
   const qc = useQueryClient();
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<Person | null>(null);
 
-  const { data: inspectors = [], isLoading } = useQuery({
+  const { data: allInspectors = [], isLoading } = useQuery({
     queryKey: ["inspectors"],
     queryFn: api.listInspectors,
   });
+
+  const inspectors = forUnit(allInspectors, assign, unit, "inspectors");
 
   const handleAdminError = (err: unknown) => {
     if (err instanceof HttpError && (err.status === 401 || err.status === 403)) {
@@ -43,6 +48,7 @@ export function InspectorsCard() {
   const addMut = useMutation({
     mutationFn: (p: Person) => api.addInspector(p, adminToken ?? ""),
     onSuccess: (created) => {
+      assignTo(unit, "inspectors", created.id);
       toast.success(`Added ${created.name} (${created.id})`);
       qc.invalidateQueries({ queryKey: ["inspectors"] });
       setAddOpen(false);
