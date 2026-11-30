@@ -363,7 +363,7 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
 }
 
 const TOOLS = [
-  { label: "Web Search", Icon: Globe },
+  { label: "BuLLM Search", Icon: Globe },
   { label: "In-House", Icon: Building2 },
 ] as const;
 
