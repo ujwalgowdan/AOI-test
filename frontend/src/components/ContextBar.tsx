@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { ChevronDown, Monitor, ShieldCheck, User, Video } from "lucide-react";
 
 import type { UseCameraResult } from "@/hooks/useCamera";
@@ -112,6 +114,7 @@ export function ContextBar({
     year: "numeric",
   });
 
+  const [reopen, setReopen] = useState<"op" | "insp" | null>(null);
   const units = useUnitsStore((s) => s.units);
   const operatorInspectorIds = useUnitsStore((s) => s.operatorInspectors);
   const unitEmployees = pick(employees, units.find((u) => u.id === unit)?.operatorIds);
@@ -156,25 +159,27 @@ export function ContextBar({
       </Field>
       {unit && (
         <div className="grid grid-cols-2 items-start gap-2">
-          <Field caption="Operator">
-            <ChipSelect
+          <Field caption="Operator" className={employee ? "" : "col-span-2"}>
+            <Picker
               label="Operator"
               icon={<User className="h-3.5 w-3.5" />}
               value={employee && unitEmployees.some((e) => e.id === employeeId) ? employeeId : ""}
-              onChange={(id) => {
+              valueLabel={employee?.name}
+              options={unitEmployees.map((e) => ({ id: e.id, label: e.name }))}
+              placeholder="Select operator"
+              open={!locked && (reopen === "op" || !employee)}
+              onToggle={() => setReopen(reopen === "op" ? null : "op")}
+              onPick={(id) => {
                 onEmployee(id);
                 onInspector("");
+                setReopen(null);
               }}
-              options={unitEmployees.map((e) => ({ id: e.id, label: `${e.name} (${e.id})` }))}
-              placeholder="Select operator"
               disabled={locked}
-            >
-              {employee && <span className="font-semibold">{employee.name}</span>}
-            </ChipSelect>
+            />
           </Field>
           {employee && (
             <Field caption="First-piece inspector">
-              <ChipSelect
+              <Picker
                 label="First-piece inspector"
                 icon={<ShieldCheck className="h-3.5 w-3.5" />}
                 value={
@@ -182,16 +187,17 @@ export function ContextBar({
                     ? inspectorId
                     : ""
                 }
-                onChange={onInspector}
-                options={operatorInspectors.map((i) => ({
-                  id: i.id,
-                  label: `${i.name} (${i.id})`,
-                }))}
-                placeholder="Select inspector"
+                valueLabel={inspector?.name}
+                options={operatorInspectors.map((i) => ({ id: i.id, label: i.name }))}
+                placeholder="Select"
+                open={!locked && (reopen === "insp" || !inspector)}
+                onToggle={() => setReopen(reopen === "insp" ? null : "insp")}
+                onPick={(id) => {
+                  onInspector(id);
+                  setReopen(null);
+                }}
                 disabled={locked}
-              >
-                {inspector && <span className="font-semibold">{inspector.name}</span>}
-              </ChipSelect>
+              />
             </Field>
           )}
         </div>
@@ -217,9 +223,105 @@ export function ContextBar({
   );
 }
 
-function Field({ caption, children }: { caption: string; children: React.ReactNode }) {
+/** A chip that opens its option list inline. The list is open on its own
+ *  until a choice is made (so unit -> operator -> inspector is three clicks);
+ *  clicking the chip afterwards re-opens it to change the choice. */
+function Picker({
+  label,
+  icon,
+  value,
+  valueLabel,
+  options,
+  placeholder,
+  open,
+  onToggle,
+  onPick,
+  disabled,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  value: string;
+  valueLabel?: string;
+  options: ChipOption[];
+  placeholder: string;
+  open: boolean;
+  onToggle: () => void;
+  onPick: (id: string) => void;
+  disabled?: boolean;
+}) {
+  const empty = !value;
   return (
     <div className="flex min-w-0 flex-col gap-1">
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={onToggle}
+        className={cn(
+          "flex min-h-8 min-w-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-left text-xs transition",
+          empty
+            ? "border-dashed border-[var(--line-strong)] bg-[var(--card)] text-[var(--faint)]"
+            : "border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-sm",
+          !disabled && "hover:border-[var(--line-strong)] focus-visible:ring-2 focus-visible:ring-innotech",
+        )}
+      >
+        <span className={cn("shrink-0", empty ? "text-[var(--faint)]" : "text-innotech")}>{icon}</span>
+        <span className={cn("min-w-0 flex-1 truncate", !empty && "font-semibold")}>
+          {empty ? placeholder : valueLabel}
+        </span>
+        {!disabled && (
+          <ChevronDown
+            className="h-3.5 w-3.5 shrink-0 text-[var(--faint)] transition-transform"
+            style={{ transform: open ? "rotate(180deg)" : undefined }}
+          />
+        )}
+      </button>
+      {open && (
+        <div
+          role="listbox"
+          aria-label={`${label} list`}
+          className="max-h-44 overflow-y-auto rounded-lg border bg-[var(--card)] p-1 shadow-md"
+          style={{ borderColor: "var(--line-strong)" }}
+        >
+          {options.length === 0 && (
+            <div className="px-2 py-1.5 text-xs text-[var(--faint)]">Nothing to pick yet</div>
+          )}
+          {options.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              role="option"
+              aria-selected={o.id === value}
+              onClick={() => onPick(o.id)}
+              className={cn(
+                "block w-full truncate rounded-md px-2 py-1.5 text-left text-xs font-semibold transition",
+                o.id === value
+                  ? "bg-[var(--blue)] text-[var(--blue-ink)]"
+                  : "text-[var(--ink)] hover:bg-[var(--blue-soft)]",
+              )}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Field({
+  caption,
+  className,
+  children,
+}: {
+  caption: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <span className="truncate px-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--faint)]">
         {caption}
       </span>

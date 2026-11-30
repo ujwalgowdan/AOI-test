@@ -112,20 +112,28 @@ describe("1. station rail: setup, live inspection, reports and admin stages", ()
     expect(follows(admin, reports)).toBe(true);
     expect(follows(reports, quality)).toBe(true);
     const setup = await within(side).findByRole("region", { name: "Session setup" });
-    expect(within(setup).getByLabelText("Operator")).toBeInTheDocument();
-    expect(within(setup).getByRole("button", { name: "Unit 1" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(setup).getByRole("button", { name: "Unit 1" })).toHaveAttribute("aria-pressed", "false");
+    expect(within(setup).queryByRole("listbox")).toBeNull();
     expect(within(setup).getByRole("button", { name: "Unit 2" })).toHaveAttribute("aria-pressed", "false");
     expect(within(side).getByText(/Station - AOI Tester$/)).toBeInTheDocument();
   });
 
-  it("session-setup selects keep their behaviour (options, selection, lock while live)", async () => {
+  it("unit -> operator list -> inspector list open on their own (three clicks)", async () => {
     renderAt("/");
-    const op = (await screen.findByLabelText("Operator")) as HTMLSelectElement;
-    await screen.findByRole("option", { name: "Alice (EMP001)" });
-    fireEvent.change(op, { target: { value: "EMP001" } });
+    await screen.findByRole("button", { name: "Unit 1" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Unit 1" }));
+    expect(useSessionStore.getState().selectedUnit).toBe("1");
+    const ops = await screen.findByRole("listbox", { name: "Operator list" });
+    fireEvent.click(await within(ops).findByRole("option", { name: "Alice" }));
     expect(useSessionStore.getState().selectedEmployeeId).toBe("EMP001");
+    const insp = await screen.findByRole("listbox", { name: "First-piece inspector list" });
+    expect(screen.queryByRole("listbox", { name: "Operator list" })).toBeNull();
+    fireEvent.click(within(insp).getByRole("option", { name: "Mr. Vinay" }));
+    expect(useSessionStore.getState().selectedInspectorId).toBe("INS001");
+    expect(screen.queryByRole("listbox")).toBeNull();
     act(() => useSessionStore.setState({ session: SESSION }));
-    expect(op).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Operator" })).toBeDisabled();
   });
 
   it("no wire reference card in the rail", async () => {
@@ -252,12 +260,9 @@ describe("primary capture actions unchanged", () => {
     renderAt("/");
     const capture = screen.getByRole("button", { name: /CAPTURE/ });
     expect(capture).toBeDisabled();
-    await screen.findByRole("option", { name: "Alice (EMP001)" });
-    fireEvent.change(screen.getByLabelText("Operator"), { target: { value: "EMP001" } });
-    await screen.findByRole("option", { name: "Mr. Vinay (INS001)" });
-    fireEvent.change(screen.getByLabelText("First-piece inspector"), {
-      target: { value: "INS001" },
-    });
+    fireEvent.click(await screen.findByRole("button", { name: "Unit 1" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Alice" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Mr. Vinay" }));
     fireEvent.click(screen.getByRole("button", { name: "Start session" }));
     await waitFor(() => expect(api.startSession).toHaveBeenCalledWith("EMP001", "INS001"));
     expect(await screen.findByRole("button", { name: "End session" })).toBeInTheDocument();

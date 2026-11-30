@@ -58,7 +58,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   setSelectedEmployeeId: (id) => set({ selectedEmployeeId: id }),
   setSelectedInspectorId: (id) => set({ selectedInspectorId: id }),
 
-  selectedUnit: "1",
+  selectedUnit: "",
   setSelectedUnit: (unit) => set({ selectedUnit: unit }),
 
   adminToken: readAdminToken(),
