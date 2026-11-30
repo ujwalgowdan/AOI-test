@@ -133,7 +133,7 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
           : { borderColor: "var(--line)", flex: "0 1 auto", maxHeight: "35%" }
       }
     >
-      <div className="flex shrink-0 items-center gap-1.5 pt-2.5">
+      <div className="relative flex shrink-0 items-center justify-center gap-1.5 pt-2.5">
         <h3>
           <img src="/bull-head.png" alt="" className="bull" aria-hidden="true" />
           <b>BuLLM</b> <i>Assistant</i>
@@ -144,7 +144,7 @@ export function AssistantPanel({ big, onToggleBig }: { big: boolean; onToggleBig
           aria-expanded={big}
           aria-label={big ? "Shrink assistant" : "Enlarge assistant"}
           title={big ? "Shrink assistant" : "Enlarge assistant"}
-          className="ml-auto grid h-[22px] w-[22px] place-items-center rounded-md border txf transition hover:bg-[var(--soft)]"
+          className="absolute right-0 top-2.5 grid h-[22px] w-[22px] place-items-center rounded-md border txf transition hover:bg-[var(--soft)]"
           style={{ borderColor: "var(--line)", background: "var(--soft2)" }}
         >
           {big ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}

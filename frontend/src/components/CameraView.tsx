@@ -100,8 +100,8 @@ export function CameraView({ camera, readiness, capture, children }: Props) {
           </output>
         )}
 
-        {/* Zoom + Capture sit on the feed, bottom right, next to the live view. */}
-        <div className="absolute bottom-3 right-3 z-10 flex items-center gap-2">
+        {/* Zoom + Capture sit on the feed, bottom centre of the live view. */}
+        <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2">
           <button
             type="button"
             aria-label={`Zoom ${zoom}×, click to switch to ${zoom === 3 ? 1 : 3}×`}
