@@ -1,9 +1,9 @@
-import { CircleHelp, LogOut, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { CircleHelp, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Route, Routes, useNavigate } from "react-router-dom";
 import { Toaster } from "sonner";
 
-import { elapsed, initials } from "@/lib/console";
+import { elapsed } from "@/lib/console";
 import { playVerdict, unlockAudio } from "@/lib/sound";
 import { startTour } from "@/lib/tour";
 import { cn } from "@/lib/utils";
@@ -11,8 +11,6 @@ import { useSessionStore } from "@/store/session";
 import { useSoundStore } from "@/store/sound";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SidebarLayout } from "./components/Sidebar";
-import { LoginPage } from "./features/login/LoginPage";
-import { currentUserEmail, isAuthed, signOut } from "./features/login/auth";
 import Dashboard from "./routes/Dashboard";
 import Reports from "./routes/Reports";
 import Settings from "./routes/Settings";
@@ -20,19 +18,6 @@ import SpcChart from "./routes/SpcChart";
 
 export default function App() {
   useVerdictSound();
-  // Hosted deployment is gated behind the fixed operator login.
-  const [authed, setAuthed] = useState(isAuthed);
-  const navigate = useNavigate();
-  if (!authed)
-    return (
-      <LoginPage
-        onLogin={() => {
-          setAuthed(true);
-          // Always land on the session setup page after sign-in, wherever the URL was.
-          navigate("/", { replace: true });
-        }}
-      />
-    );
   return (
     <div className="flex h-full flex-col" style={{ background: "var(--bg)" }}>
       <header
@@ -65,12 +50,6 @@ export default function App() {
           <SoundToggle />
           <SessionChip />
           <ThemeToggle />
-          <LogoutButton
-            onLogout={() => {
-              signOut();
-              setAuthed(false);
-            }}
-          />
           <HeaderAvatar />
         </div>
       </header>
@@ -175,14 +154,12 @@ function ThemeToggle() {
 /** Profile avatar (initial of the sign-in email). Click it for the menu:
  *  Admin login / Admin settings + Admin logout. */
 function HeaderAvatar() {
-  const email = currentUserEmail();
   const adminToken = useSessionStore((s) => s.adminToken);
   const setAdminToken = useSessionStore((s) => s.setAdminToken);
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const admin = !!adminToken;
-  const name = email ?? (admin ? "Admin" : null);
-  if (!name) return null;
+  const name = admin ? "Admin" : "Admin menu";
   const item =
     "block w-full rounded-md px-3 py-2 text-left text-[13px] font-semibold tx hover:bg-[var(--soft)]";
   return (
@@ -197,7 +174,7 @@ function HeaderAvatar() {
         style={{ background: "var(--blue-soft)", color: "var(--blue)" }}
         title={name}
       >
-        {email ? email.charAt(0).toUpperCase() : initials(name)}
+        AD
       </button>
       {open && (
         <>
@@ -209,8 +186,7 @@ function HeaderAvatar() {
             style={{ background: "var(--card)", borderColor: "var(--line)" }}
           >
             <div className="px-3 pb-1.5 pt-1 text-[11px] txf">
-              {email ?? "Signed in"}
-              {admin ? " · admin" : ""}
+              {admin ? "Signed in · admin" : "Not signed in as admin"}
             </div>
             {admin ? (
               <>
@@ -255,66 +231,6 @@ function HeaderAvatar() {
         </>
       )}
     </div>
-  );
-}
-
-/** Logout icon button with a confirm/cancel popup. */
-function LogoutButton({ onLogout }: { onLogout: () => void }) {
-  const [asking, setAsking] = useState(false);
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setAsking(true)}
-        className="grid h-8 w-8 place-items-center rounded-md border"
-        style={{ borderColor: "var(--line)", background: "var(--soft2)", color: "var(--ink2)" }}
-        title="Log out"
-        aria-label="Log out"
-      >
-        <LogOut size={15} />
-      </button>
-      {asking && (
-        <div
-          role="presentation"
-          className="fixed inset-0 z-50 grid place-items-center"
-          style={{ background: "rgba(4, 10, 20, .55)" }}
-          onClick={() => setAsking(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Confirm logout"
-            className="w-[320px] rounded-xl border p-5 shadow-2xl"
-            style={{ background: "var(--card)", borderColor: "var(--line)" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="text-sm font-bold tx">Log out?</div>
-            <p className="mt-1.5 text-[13px] tx2">
-              You will need to sign in again to use the console.
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                className="rounded-lg border px-3.5 py-1.5 text-[13px] font-semibold tx2"
-                style={{ borderColor: "var(--line-strong)", background: "var(--soft2)" }}
-                onClick={() => setAsking(false)}
-                autoFocus
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="rounded-lg px-3.5 py-1.5 text-[13px] font-bold text-white"
-                style={{ background: "linear-gradient(180deg, #ffa63a 0%, #ec6f26 100%)" }}
-                onClick={onLogout}
-              >
-                Log out
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
   );
 }
 
