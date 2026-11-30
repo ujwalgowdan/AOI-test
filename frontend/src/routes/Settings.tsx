@@ -1,13 +1,11 @@
-import { LogOut } from "lucide-react";
-
-import { Avatar } from "@/components/console";
 import { AdminGate } from "@/components/settings/AdminGate";
 import { EmployeesCard } from "@/components/settings/EmployeesCard";
 import { InspectorsCard } from "@/components/settings/InspectorsCard";
-import { Button } from "@/components/ui/button";
+import { UnitsCard } from "@/components/settings/UnitsCard";
 import { Card } from "@/components/ui/card";
 import { STATION } from "@/lib/console";
 import { useSessionStore } from "@/store/session";
+import { useUnitsStore } from "@/store/units";
 
 export default function Settings() {
   return (
@@ -22,7 +20,7 @@ export default function Settings() {
           <EmployeesCard />
           <InspectorsCard />
           <StationCard />
-          <AdminCard />
+          <UnitsCard />
         </div>
       </AdminGate>
     </div>
@@ -39,7 +37,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 function StationCard() {
-  const unit = useSessionStore((s) => s.selectedUnit);
+  const unitId = useSessionStore((s) => s.selectedUnit);
+  const unit = useUnitsStore((s) => s.units.find((u) => u.id === unitId)?.name) ?? "Not selected";
   const today = new Date().toLocaleDateString(undefined, {
     weekday: "short",
     day: "numeric",
@@ -60,30 +59,6 @@ function StationCard() {
         </Row>
         <Row label="Detection target">{STATION.target}</Row>
       </dl>
-    </Card>
-  );
-}
-
-function AdminCard() {
-  const setAdminToken = useSessionStore((s) => s.setAdminToken);
-  return (
-    <Card className="rounded-xl p-4">
-      <h3 className="text-sm font-semibold text-[var(--ink)]">Admin</h3>
-      <dl className="mt-1 divide-y divide-[var(--line)]">
-        <Row label="Signed in as">
-          <span className="inline-flex items-center gap-2">
-            <Avatar name="Admin" /> Admin
-          </span>
-        </Row>
-        <Row label="Access">Dashboard · Reports · Admin</Row>
-      </dl>
-      <Button
-        variant="outline"
-        className="mt-3 w-full border-fail/40 text-fail hover:bg-[var(--red-fill)]"
-        onClick={() => setAdminToken(null)}
-      >
-        <LogOut className="h-4 w-4" /> Sign out (admin)
-      </Button>
     </Card>
   );
 }

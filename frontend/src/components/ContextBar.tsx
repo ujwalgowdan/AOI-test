@@ -2,9 +2,9 @@ import { ChevronDown, Monitor, ShieldCheck, User, Video } from "lucide-react";
 
 import type { UseCameraResult } from "@/hooks/useCamera";
 import { STATION } from "@/lib/console";
-import { OPERATOR_INSPECTORS, UNIT_OPERATORS, pick } from "@/lib/roster";
 import type { Person } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
+import { pick, useUnitsStore } from "@/store/units";
 
 interface ChipOption {
   id: string;
@@ -112,14 +112,17 @@ export function ContextBar({
     year: "numeric",
   });
 
-  const unitEmployees = pick(employees, UNIT_OPERATORS[unit]);
-  const operatorInspectors = pick(inspectors, OPERATOR_INSPECTORS[employeeId]);
+  const units = useUnitsStore((s) => s.units);
+  const operatorInspectorIds = useUnitsStore((s) => s.operatorInspectors);
+  const unitEmployees = pick(employees, units.find((u) => u.id === unit)?.operatorIds);
+  const operatorInspectors = pick(inspectors, operatorInspectorIds[employeeId]);
 
   return (
     <section aria-label="Session setup" className="flex flex-col gap-2">
       <Field caption="Unit">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="Unit">
-          {["1", "2"].map((u) => {
+          {units.map((un) => {
+            const u = un.id;
             const on = unit === u;
             return (
               <button
@@ -130,7 +133,7 @@ export function ContextBar({
                 onClick={() => {
                   if (u === unit) return;
                   onUnit(u);
-                  const allowed = pick(employees, UNIT_OPERATORS[u]);
+                  const allowed = pick(employees, un.operatorIds);
                   if (!allowed.some((e) => e.id === employeeId)) {
                     onEmployee("");
                     onInspector("");
@@ -145,7 +148,7 @@ export function ContextBar({
                 )}
               >
                 <Monitor className="h-3.5 w-3.5" />
-                Unit {u}
+                {un.name}
               </button>
             );
           })}
