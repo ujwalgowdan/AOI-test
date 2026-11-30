@@ -172,21 +172,88 @@ function ThemeToggle() {
   );
 }
 
-/** The logged-in person's initial, taken from the sign-in email (digibull@gmail.com -> D). */
+/** Profile avatar (initial of the sign-in email). Click it for the menu:
+ *  Admin login / Admin settings + Admin logout. */
 function HeaderAvatar() {
   const email = currentUserEmail();
-  const admin = useSessionStore((s) => !!s.adminToken);
+  const adminToken = useSessionStore((s) => s.adminToken);
+  const setAdminToken = useSessionStore((s) => s.setAdminToken);
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const admin = !!adminToken;
   const name = email ?? (admin ? "Admin" : null);
   if (!name) return null;
+  const item =
+    "block w-full rounded-md px-3 py-2 text-left text-[13px] font-semibold tx hover:bg-[var(--soft)]";
   return (
-    <span
-      className="grid h-8 w-8 place-items-center rounded-full text-[13px] font-bold"
-      style={{ background: "var(--blue-soft)", color: "var(--blue)" }}
-      title={name}
-      aria-hidden="true"
-    >
-      {email ? email.charAt(0).toUpperCase() : initials(name)}
-    </span>
+    <div className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Profile menu"
+        onClick={() => setOpen((o) => !o)}
+        className="grid h-8 w-8 place-items-center rounded-full text-[13px] font-bold"
+        style={{ background: "var(--blue-soft)", color: "var(--blue)" }}
+        title={name}
+      >
+        {email ? email.charAt(0).toUpperCase() : initials(name)}
+      </button>
+      {open && (
+        <>
+          <div role="presentation" className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div
+            role="menu"
+            aria-label="Profile"
+            className="absolute right-0 top-10 z-50 w-56 rounded-xl border p-1.5 shadow-xl"
+            style={{ background: "var(--card)", borderColor: "var(--line)" }}
+          >
+            <div className="px-3 pb-1.5 pt-1 text-[11px] txf">
+              {email ?? "Signed in"}
+              {admin ? " · admin" : ""}
+            </div>
+            {admin ? (
+              <>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={item}
+                  onClick={() => {
+                    setOpen(false);
+                    navigate("/settings");
+                  }}
+                >
+                  Admin settings
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={item}
+                  onClick={() => {
+                    setAdminToken(null);
+                    setOpen(false);
+                  }}
+                >
+                  Admin logout
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                role="menuitem"
+                className={item}
+                onClick={() => {
+                  setOpen(false);
+                  navigate("/settings");
+                }}
+              >
+                Admin login
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 

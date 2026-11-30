@@ -89,10 +89,9 @@ export function SidebarLayout({ children }: { children: React.ReactNode }) {
 /** Admin, Reports, Quality and admin sign-out cards. They live in the Output pane on the Dashboard
  *  (above End session) and in the station rail on the other pages, so the
  *  pages stay reachable from everywhere. */
-export function RailLinks({ className }: { className?: string }) {
+export function RailLinks({ className, admin = true }: { className?: string; admin?: boolean }) {
   const { pathname } = useLocation();
   const adminToken = useSessionStore((s) => s.adminToken);
-  const setAdminToken = useSessionStore((s) => s.setAdminToken);
   return (
     <div className={cn("flex flex-col gap-2.5", className)}>
       {pathname !== "/" && (
@@ -103,6 +102,7 @@ export function RailLinks({ className }: { className?: string }) {
           <div className="stage-st">Session setup · camera · output</div>
         </NavLink>
       )}
+      {admin && (
       <NavLink to="/settings" className={cn("stage", pathname === "/settings" && "active")}>
         <span className="stage-nm">
           <span className="flex-1">Admin</span>
@@ -111,6 +111,7 @@ export function RailLinks({ className }: { className?: string }) {
           {adminToken ? "Signed in · operators · inspectors" : "Sign in · operators · inspectors"}
         </div>
       </NavLink>
+      )}
 
       <NavLink
         to="/reports"
@@ -133,46 +134,7 @@ export function RailLinks({ className }: { className?: string }) {
         <div className="stage-st">SPC chart</div>
       </NavLink>
 
-      {adminToken && (
-        <button
-          type="button"
-          className="stage cursor-pointer"
-          onClick={() => setAdminToken(null)}
-        >
-          <span className="stage-nm">
-            <span className="flex-1">Sign out (admin)</span>
-          </span>
-          <div className="stage-st">Ends the admin sign-in</div>
-        </button>
-      )}
     </div>
   );
 }
 
-/** Compact, always-visible controls for the Output pane footer: Admin login /
- *  sign out, Reports and Quality as small buttons in one wrapped row. */
-export function OutputDock() {
-  const adminToken = useSessionStore((s) => s.adminToken);
-  const setAdminToken = useSessionStore((s) => s.setAdminToken);
-  const btn =
-    "inline-flex h-8 flex-1 items-center whitespace-nowrap justify-center rounded-lg border px-3 text-xs font-semibold transition hover:border-[var(--line-strong)]";
-  const style = { borderColor: "var(--line)", background: "var(--card)", color: "var(--ink)" };
-  return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label="Admin, reports and quality">
-      <NavLink to="/settings" className={btn} style={style}>
-        {adminToken ? "Admin" : "Admin login"}
-      </NavLink>
-      {adminToken && (
-        <button type="button" className={btn} style={style} onClick={() => setAdminToken(null)}>
-          Admin logout
-        </button>
-      )}
-      <NavLink to="/reports" data-tour="reports" className={btn} style={style}>
-        Reports
-      </NavLink>
-      <NavLink to="/quality/spc" className={btn} style={style}>
-        Quality
-      </NavLink>
-    </div>
-  );
-}
