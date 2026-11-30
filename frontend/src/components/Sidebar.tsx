@@ -148,3 +148,31 @@ export function RailLinks({ className }: { className?: string }) {
     </div>
   );
 }
+
+/** Compact, always-visible controls for the Output pane footer: Admin login /
+ *  sign out, Reports and Quality as small buttons in one wrapped row. */
+export function OutputDock() {
+  const adminToken = useSessionStore((s) => s.adminToken);
+  const setAdminToken = useSessionStore((s) => s.setAdminToken);
+  const btn =
+    "inline-flex h-8 flex-1 items-center whitespace-nowrap justify-center rounded-lg border px-3 text-xs font-semibold transition hover:border-[var(--line-strong)]";
+  const style = { borderColor: "var(--line)", background: "var(--card)", color: "var(--ink)" };
+  return (
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Admin, reports and quality">
+      <NavLink to="/settings" className={btn} style={style}>
+        {adminToken ? "Admin" : "Admin login"}
+      </NavLink>
+      {adminToken && (
+        <button type="button" className={btn} style={style} onClick={() => setAdminToken(null)}>
+          Admin logout
+        </button>
+      )}
+      <NavLink to="/reports" data-tour="reports" className={btn} style={style}>
+        Reports
+      </NavLink>
+      <NavLink to="/quality/spc" className={btn} style={style}>
+        Quality
+      </NavLink>
+    </div>
+  );
+}

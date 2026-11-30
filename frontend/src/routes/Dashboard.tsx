@@ -10,7 +10,7 @@ import { ContextBar } from "@/components/ContextBar";
 import { DailySummary } from "@/components/DailySummary";
 import { LastResultCard } from "@/components/LastResultCard";
 import { PaneGrip, paneHeaderProps } from "@/components/PaneLayout";
-import { RailLinks, SidebarSlot } from "@/components/Sidebar";
+import { OutputDock, SidebarSlot } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
 import { useCamera } from "@/hooks/useCamera";
 import { useHotkey } from "@/hooks/useHotkey";
@@ -235,8 +235,12 @@ export default function Dashboard() {
             <LastResultCard />
             <DailySummary />
             <CaptureHistory />
-            <div className="mt-auto flex flex-none flex-col gap-2.5 pt-1">
-              <RailLinks />
+          </div>
+          <div
+            className="flex flex-none flex-col gap-2 border-t p-3"
+            style={{ borderColor: "var(--line)" }}
+          >
+            <OutputDock />
               {active && (
                 <Button
                   onClick={stop}
@@ -248,7 +252,6 @@ export default function Dashboard() {
                   <Square className="h-3.5 w-3.5 fill-current" /> End session
                 </Button>
               )}
-            </div>
           </div>
         </section>
       </SidebarSlot>
