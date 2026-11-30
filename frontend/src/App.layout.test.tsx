@@ -160,7 +160,7 @@ describe("2. header: no Dashboard / Reports / Settings links, sidebar keeps the 
     fireEvent.click(within(out).getByRole("link", { name: /^Reports/ }));
     expect(await screen.findByRole("heading", { name: "Reports", level: 2 })).toBeInTheDocument();
     const nav = within(sidebar()).getByRole("navigation", { name: "Main" });
-    expect(within(nav).getByRole("link", { name: /Back to dashboard/ })).toHaveAttribute("href", "/");
+    expect(within(nav).getByRole("link", { name: /Back to session/ })).toHaveAttribute("href", "/");
     expect(within(nav).queryByRole("link", { name: /^Admin/ })).toBeNull();
   });
 });
@@ -170,7 +170,7 @@ describe("5. Admin rail stage keeps the /settings destination and Admin page tit
     useSessionStore.setState({ adminToken: "tok" });
     vi.spyOn(api, "verifyAdmin").mockResolvedValue(undefined);
     renderAt("/settings");
-    expect(within(sidebar()).getByRole("link", { name: /Back to dashboard/ })).toBeInTheDocument();
+    expect(within(sidebar()).getByRole("link", { name: /Back to session/ })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Admin", level: 2 })).toBeInTheDocument();
   });
 });

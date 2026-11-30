@@ -75,7 +75,7 @@ export function SidebarLayout({ children }: { children: React.ReactNode }) {
             {!onDashboard && (
               <NavLink to="/" end className="stage mt-auto">
                 <span className="stage-nm">
-                  <span className="flex-1">← Back to dashboard</span>
+                  <span className="flex-1">← Back to session</span>
                 </span>
               </NavLink>
             )}
