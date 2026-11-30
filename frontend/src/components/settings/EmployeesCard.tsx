@@ -17,13 +17,17 @@ import {
 } from "@/components/ui/table";
 import type { Person } from "@/lib/schemas";
 import { useSessionStore } from "@/store/session";
-import { forUnit, useUnitsStore } from "@/store/units";
+import { forUnit, isExclusive, useUnitsStore } from "@/store/units";
 
 import { PersonFormDialog } from "./PersonFormDialog";
 
 export function EmployeesCard({ unit }: { unit: string }) {
   const assign = useUnitsStore((s) => s.assign);
   const assignTo = useUnitsStore((s) => s.assignTo);
+  const names = useUnitsStore((s) => s.names);
+  const hidden = useUnitsStore((s) => s.hidden);
+  const setName = useUnitsStore((s) => s.setName);
+  const hide = useUnitsStore((s) => s.hide);
   const { adminToken, setAdminToken } = useSessionStore();
   const qc = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -34,7 +38,7 @@ export function EmployeesCard({ unit }: { unit: string }) {
     queryFn: api.listEmployees,
   });
 
-  const employees = forUnit(allEmployees, assign, unit, "operators");
+  const employees = forUnit(allEmployees, assign, unit, "operators", { names, hidden });
 
   const handleAdminError = (err: unknown) => {
     if (err instanceof HttpError && (err.status === 401 || err.status === 403)) {
@@ -60,8 +64,14 @@ export function EmployeesCard({ unit }: { unit: string }) {
   });
 
   const updateMut = useMutation({
-    mutationFn: ({ id, values }: { id: string; values: Person }) =>
-      api.updateEmployee(id, values, adminToken ?? ""),
+    mutationFn: async ({ id, values }: { id: string; values: Person }) => {
+      if (!isExclusive(assign, unit, "operators", id)) {
+        // Shared with the other unit: rename for this unit only.
+        setName(unit, "operators", id, values.name);
+        return { ...values, id };
+      }
+      return api.updateEmployee(id, values, adminToken ?? "");
+    },
     onSuccess: (updated) => {
       toast.success(`Updated ${updated.name}`);
       qc.invalidateQueries({ queryKey: ["employees"] });
@@ -74,7 +84,14 @@ export function EmployeesCard({ unit }: { unit: string }) {
   });
 
   const removeMut = useMutation({
-    mutationFn: (id: string) => api.removeEmployee(id, adminToken ?? ""),
+    mutationFn: async (id: string) => {
+      if (!isExclusive(assign, unit, "operators", id)) {
+        // Shared with the other unit: remove from this unit only.
+        hide(unit, "operators", id);
+        return;
+      }
+      return api.removeEmployee(id, adminToken ?? "");
+    },
     onSuccess: (_void, id) => {
       toast.success(`Removed ${id}`);
       qc.invalidateQueries({ queryKey: ["employees"] });

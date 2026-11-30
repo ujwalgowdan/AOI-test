@@ -116,8 +116,11 @@ export function ContextBar({
 
   const [reopen, setReopen] = useState<"op" | "insp" | null>(null);
   const assign = useUnitsStore((s) => s.assign);
-  const unitEmployees = forUnit(employees, assign, unit, "operators");
-  const operatorInspectors = forUnit(inspectors, assign, unit, "inspectors");
+  const names = useUnitsStore((s) => s.names);
+  const hidden = useUnitsStore((s) => s.hidden);
+  const over = { names, hidden };
+  const unitEmployees = forUnit(employees, assign, unit, "operators", over);
+  const operatorInspectors = forUnit(inspectors, assign, unit, "inspectors", over);
 
   return (
     <section aria-label="Session setup" className="flex flex-col gap-2">
@@ -135,8 +138,8 @@ export function ContextBar({
                 onClick={() => {
                   if (u === unit) return;
                   onUnit(u);
-                  const ops = forUnit(employees, assign, u, "operators");
-                  const insp = forUnit(inspectors, assign, u, "inspectors");
+                  const ops = forUnit(employees, assign, u, "operators", over);
+                  const insp = forUnit(inspectors, assign, u, "inspectors", over);
                   if (!ops.some((e) => e.id === employeeId)) onEmployee("");
                   if (!insp.some((i) => i.id === inspectorId)) onInspector("");
                 }}
